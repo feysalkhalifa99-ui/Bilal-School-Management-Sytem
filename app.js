@@ -1,4 +1,3 @@
-
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -810,6 +809,128 @@ if ('serviceWorker' in navigator) {
   );
 }
 
+/* SUPABASE AUTHENTICATION
+   Uses the public publishable key. Never put a service-role/secret key in browser code. */
+
+const SUPABASE_URL = 'https://twhoqqrhxeyawrkocuck.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WYcm_P5x2q6oAGK5HNaXwA_3rmOKApS';
+
+let supabaseClient = null;
+let authReady = false;
+
+function showLogin(message = '') {
+  if ($('#loginScreen')) $('#loginScreen').hidden = false;
+  if ($('#appShell')) $('#appShell').hidden = true;
+  if ($('#loginMessage')) $('#loginMessage').textContent = message;
+}
+
+function showAuthenticatedApp(user) {
+  if ($('#loginScreen')) $('#loginScreen').hidden = true;
+  if ($('#appShell')) $('#appShell').hidden = false;
+
+  if ($('#currentUser')) {
+    $('#currentUser').textContent =
+      user?.email || user?.user_metadata?.full_name || 'Signed in';
+  }
+
+  if (!authReady) {
+    authReady = true;
+    showPage('dashboard');
+  }
+}
+
+async function initializeAuthentication() {
+  const loginForm = $('#loginForm');
+  const loginButton = loginForm?.querySelector('button[type="submit"]');
+
+  if (!window.supabase?.createClient) {
+    showLogin('Supabase library hin fe’amne. Internet connection fi CDN ilaali.');
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  loginForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const email = $('#loginEmail')?.value.trim();
+    const password = $('#loginPassword')?.value;
+
+    if (!email || !password) {
+      showLogin('Email fi password guuti.');
+      return;
+    }
+
+    if (loginButton) {
+      loginButton.disabled = true;
+      loginButton.textContent = 'Signing in...';
+    }
+    if ($('#loginMessage')) $('#loginMessage').textContent = '';
+
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+      if (error) throw error;
+      if (!data?.user) throw new Error('Login hin milkoofne. Irra deebi’i.');
+
+      if ($('#loginPassword')) $('#loginPassword').value = '';
+      showAuthenticatedApp(data.user);
+    } catch (error) {
+      console.error('Login error:', error);
+      showLogin(
+        error.message === 'Invalid login credentials'
+          ? 'Email ykn password sirrii miti. Mee irra deebi’i.'
+          : (error.message || 'Login irratti rakkoon uumame.')
+      );
+    } finally {
+      if (loginButton) {
+        loginButton.disabled = false;
+        loginButton.textContent = 'Login';
+      }
+    }
+  });
+
+  $('#logoutBtn')?.addEventListener('click', async () => {
+    const button = $('#logoutBtn');
+    if (button) button.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+      authReady = false;
+      showLogin('Milkaa’inaan keessaa baate.');
+    } catch (error) {
+      console.error('Logout error:', error);
+      toast(error.message || 'Logout hin milkoofne.');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (data?.session?.user) showAuthenticatedApp(data.session.user);
+    else showLogin();
+  } catch (error) {
+    console.error('Session check error:', error);
+    showLogin('Session mirkaneessuu hin dandeenye. Internet ilaaliitii irra deebi’i.');
+  }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session?.user) {
+      showAuthenticatedApp(session.user);
+    } else if (event === 'SIGNED_OUT') {
+      authReady = false;
+      showLogin();
+    }
+  });
+}
+
 /* INITIALIZE APP */
 
 if ($('#year')) $('#year').textContent = new Date().getFullYear();
@@ -818,4 +939,5 @@ if ($('#feeDate')) $('#feeDate').value = today();
 
 fillGrades();
 applyLang();
-showPage('dashboard');
+showLogin();
+initializeAuthentication();
