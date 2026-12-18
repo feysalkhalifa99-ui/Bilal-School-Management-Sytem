@@ -183,33 +183,33 @@ function showApplication(profile) {
 
   initializeApplication();
 }
-
-/* LOAD PROFILE FROM SUPABASE */
-
 async function loadProfile(user) {
-  const result = await supabaseClient
+  const result = await supabase
     .from("profiles")
-    .select("id,email,full_name,role,status")
+    .select("*")
     .eq("id", user.id)
-    .maybeSingle();
+    .single();
 
-  if (result.error) {
-    throw new Error("Unable to read profile: " + result.error.message);
+  if (result.error || !result.data) {
+    throw new Error(
+      result.error?.message || "Profile not found"
+    );
   }
 
-  if (!result.data) {
-    throw new Error("Your profile was not found. Contact administrator.");
+  const status = String(
+    result.data.status || ""
+  ).trim().toLowerCase();
+
+  if (status !== "approved") {
+    throw new Error("Your account is not approved yet.");
   }
 
-  if (result.data.status !== "approved") {
-    if (result.data.status === "rejected") {
-      throw new Error("Your account was rejected by the administrator.");
-    }
+  result.data.role = String(
+    result.data.role || ""
+  ).trim().toLowerCase();
 
-    throw new Error("Your account is waiting for administrator approval.");
-  }
+  currentProfile = result.data;
 
-  currentUser = user;
   return result.data;
 }
 
