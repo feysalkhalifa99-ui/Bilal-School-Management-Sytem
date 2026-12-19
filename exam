@@ -1,0 +1,352 @@
+
+/* =====================================================
+   EXAMINATIONS - TWO SEMESTERS AND AUTOMATIC RANK
+   ===================================================== */
+
+function getLetterGrade(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+/* ADD SEMESTER FIELD TO EXISTING EXAM FORM */
+
+function ensureSemesterField(form) {
+  if (form.querySelector('[name="semester"]')) return;
+
+  const wrapper = document.createElement("label");
+  wrapper.textContent = "Semester";
+
+  const select = document.createElement("select");
+  select.name = "semester";
+  select.required = true;
+
+  select.innerHTML = `
+    <option value="">Select semester</option>
+    <option value="Semester 1">Semester 1</option>
+    <option value="Semester 2">Semester 2</option>
+  `;
+
+  wrapper.appendChild(select);
+
+  const submit = form.querySelector(
+    'button[type="submit"], input[type="submit"]'
+  );
+
+  if (submit) {
+    form.insertBefore(wrapper, submit);
+  } else {
+    form.appendChild(wrapper);
+  }
+}
+
+/* SAVE EXAM MARK */
+
+function addExam(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+
+  ensureSemesterField(form);
+
+  const values = getFormData(form);
+
+  const score = Number(values.score);
+  const student = getStudent(values.studentId);
+  const subject = String(values.subject || "").trim();
+  const semester = values.semester;
+
+  if (!student) {
+    showToast("Please select a valid student.");
+    return;
+  }
+
+  if (!subject) {
+    showToast("Please enter the subject name.");
+    return;
+  }
+
+  if (!["Semester 1", "Semester 2"].includes(semester)) {
+    showToast("Please select a semester.");
+    return;
+  }
+
+  if (!Number.isFinite(score) || score < 0 || score > 100) {
+    showToast("Score must be between 0 and 100.");
+    return;
+  }
+
+  /*
+    If the same student, subject and semester
+    already exist, update the old mark.
+  */
+
+  const existing = data.exams.find(e =>
+    e.studentId === values.studentId &&
+    String(e.subject).trim().toLowerCase() === subject.toLowerCase() &&
+    e.semester === semester
+  );
+
+  if (existing) {
+    if (!confirm(
+      "A mark already exists for this subject and semester. Update it?"
+    )) return;
+
+    existing.score = score;
+    existing.grade = getLetterGrade(score);
+    existing.exam = values.exam || semester;
+    existing.date = today();
+
+  } else {
+    data.exams.push({
+      id: makeId("EX"),
+      studentId: values.studentId,
+      subject,
+      exam: values.exam || semester,
+      semester,
+      score,
+      grade: getLetterGrade(score),
+      date: today()
+    });
+  }
+
+  saveData();
+  form.reset();
+
+  renderExams();
+  refreshSelects();
+
+  showToast("Semester examination mark saved successfully.");
+}
+
+/* CALCULATE RESULTS FOR ONE GRADE */
+
+function calculateGradeResults(grade) {
+  const students = data.students.filter(s => s.grade === grade);
+
+  const gradeExams = data.exams.filter(e => {
+    const student = getStudent(e.studentId);
+
+    return student &&
+      student.grade === grade &&
+      ["Semester 1", "Semester 2"].includes(e.semester);
+  });
+
+  const subjects = [
+    ...new Set(
+      gradeExams.map(e =>
+        String(e.subject).trim()
+      ).filter(Boolean)
+    )
+  ];
+
+  if (!subjects.length) return [];
+
+  const results = students.map(student => {
+    const studentExams = gradeExams.filter(
+      e => e.studentId === student.id
+    );
+
+    const semester1 = studentExams
+      .filter(e => e.semester === "Semester 1")
+      .reduce((sum, e) => sum + Number(e.score || 0), 0);
+
+    const semester2 = studentExams
+      .filter(e => e.semester === "Semester 2")
+      .reduce((sum, e) => sum + Number(e.score || 0), 0);
+
+    const total = semester1 + semester2;
+
+    const hasMarks = studentExams.length > 0;
+
+    const maximum = subjects.length * 200;
+
+    const average = maximum > 0
+      ? (total / maximum) * 100
+      : 0;
+
+    return {
+      studentId: student.id,
+      name: student.name,
+      grade: student.grade,
+      semester1,
+      semester2,
+      total,
+      average,
+      hasMarks
+    };
+  }).filter(result => result.hasMarks);
+
+  results.sort((a, b) =>
+    b.average - a.average ||
+    a.name.localeCompare(b.name)
+  );
+
+  let previousAverage = null;
+  let previousRank = 0;
+
+  results.forEach((result, index) => {
+    const roundedAverage = Number(result.average.toFixed(2));
+
+    if (previousAverage === roundedAverage) {
+      result.rank = previousRank;
+    } else {
+      result.rank = index + 1;
+      previousRank = result.rank;
+      previousAverage = roundedAverage;
+    }
+  });
+
+  return results;
+}
+
+/* RENDER SEMESTER RESULTS AND RANK */
+
+function renderSemesterResults() {
+  const gradesWithStudents = GRADES.filter(grade =>
+    data.students.some(s => s.grade === grade)
+  );
+
+  if (!gradesWithStudents.length) {
+    return '<p class="muted">No registered students.</p>';
+  }
+
+  return gradesWithStudents.map(grade => {
+    const results = calculateGradeResults(grade);
+
+    if (!results.length) {
+      return `
+        <h3>${escapeHTML(grade)}</h3>
+        <p class="muted">No semester examination marks recorded yet.</p>
+      `;
+    }
+
+    const subjects = [
+      ...new Set(
+        data.exams
+          .filter(e => {
+            const student = getStudent(e.studentId);
+
+            return student &&
+              student.grade === grade &&
+              ["Semester 1", "Semester 2"].includes(e.semester);
+          })
+          .map(e => String(e.subject).trim())
+      )
+    ];
+
+    return `
+      <h3>${escapeHTML(grade)} - Semester Results and Rank</h3>
+
+      <p class="muted">
+        Subjects: ${subjects.length} |
+        Maximum total: ${subjects.length * 200}
+      </p>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student</th>
+              <th>Semester 1</th>
+              <th>Semester 2</th>
+              <th>Total</th>
+              <th>Average (%)</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${results.map(r => `
+              <tr>
+                <td><strong>${r.rank}</strong></td>
+                <td>${escapeHTML(r.name)}</td>
+                <td>${r.semester1.toFixed(2)}</td>
+                <td>${r.semester2.toFixed(2)}</td>
+                <td><strong>${r.total.toFixed(2)}</strong></td>
+                <td>${r.average.toFixed(2)}%</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }).join("<hr>");
+}
+
+/* RENDER ALL EXAM RECORDS */
+
+function renderExams() {
+  const container = $("#examsTable");
+  if (!container) return;
+
+  const examRows = data.exams.length
+    ? `
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Subject</th>
+              <th>Semester</th>
+              <th>Score</th>
+              <th>Grade</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${data.exams.map(e => `
+              <tr>
+                <td>${escapeHTML(studentName(e.studentId))}</td>
+                <td>${escapeHTML(e.subject)}</td>
+                <td>${escapeHTML(e.semester || "Old record")}</td>
+                <td>${Number(e.score || 0)}/100</td>
+                <td>${escapeHTML(e.grade || getLetterGrade(Number(e.score || 0)))}</td>
+                <td>${escapeHTML(e.date || "-")}</td>
+                <td>
+                  <button class="btn danger small"
+                    data-delete-exam="${escapeHTML(e.id)}">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `
+    : '<p class="muted">No examination marks yet.</p>';
+
+  container.innerHTML = `
+    <h3>Examination Records</h3>
+    ${examRows}
+
+    <hr>
+
+    <h2>Automatic Semester Results and Class Rank</h2>
+
+    <p class="muted">
+      Rank is calculated separately for each grade,
+      using the combined marks of Semester 1 and Semester 2.
+    </p>
+
+    ${renderSemesterResults()}
+  `;
+}
+
+/* DELETE EXAM RECORD */
+
+function deleteExam(id) {
+  if (!confirm("Delete this examination record?")) return;
+
+  data.exams = data.exams.filter(e => e.id !== id);
+
+  saveData();
+  renderExams();
+
+  showToast("Examination record deleted.");
+}
