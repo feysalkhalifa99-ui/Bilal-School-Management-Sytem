@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,6 +15,37 @@
 
 <body>
 
+<!-- APPLICATION ERROR DISPLAY -->
+<div id="appErrorBox" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#fff;
+  color:#b00020;
+  padding:24px;
+  overflow:auto;
+  font-family:Arial,sans-serif;
+">
+  <h2>Bilal School - Application Error</h2>
+  <p>The application encountered an error.</p>
+  <pre id="appErrorDetails" style="
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    background:#fff3f3;
+    padding:15px;
+    border:1px solid #e5aaaa;
+    border-radius:8px;
+  "></pre>
+  <button onclick="location.reload()" style="
+    padding:12px 20px;
+    background:#126b45;
+    color:white;
+    border:0;
+    border-radius:8px;
+  ">Reload Application</button>
+</div>
+
 <!-- ================= LOGIN SCREEN ================= -->
 <section id="loginScreen" class="login-screen">
   <div class="login-box">
@@ -24,7 +54,6 @@
     <h1>Bilal School</h1>
     <p>School Management System</p>
 
-    <!-- LOGIN FORM -->
     <form id="loginForm">
       <h2>Login</h2>
 
@@ -55,7 +84,6 @@
 
     <hr>
 
-    <!-- SIGNUP FORM -->
     <form id="signupForm">
       <h2>Create an Account</h2>
 
@@ -102,11 +130,9 @@
   </div>
 </section>
 
-
 <!-- ================= MAIN APPLICATION ================= -->
 <div id="appShell" hidden>
 
-  <!-- TOP BAR -->
   <header class="topbar">
 
     <div class="brand">
@@ -121,7 +147,6 @@
     </div>
 
     <div class="top-actions">
-
       <span id="currentUser">User</span>
 
       <select id="language" aria-label="Language">
@@ -143,20 +168,14 @@
         type="button">
         Logout
       </button>
-
     </div>
   </header>
 
-
-  <!-- APPLICATION LAYOUT -->
   <div class="layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
 
-      <div class="school-label">
-        SCHOOL WORKSPACE
-      </div>
+      <div class="school-label">SCHOOL WORKSPACE</div>
 
       <button class="nav active" data-page="dashboard">
         ▦ <span>Dashboard</span>
@@ -206,19 +225,12 @@
 
     </aside>
 
-
-    <!-- MAIN CONTENT -->
     <main class="main">
 
       <div class="page-heading">
-
         <div>
           <p class="eyebrow">OVERVIEW</p>
-
-          <h1 id="pageTitle">
-            Dashboard
-          </h1>
-
+          <h1 id="pageTitle">Dashboard</h1>
           <p class="muted">
             Welcome to your school management workspace.
           </p>
@@ -227,11 +239,9 @@
         <span class="online-pill">
           <i></i> PWA ready
         </span>
-
       </div>
 
-
-      <!-- ================= DASHBOARD ================= -->
+      <!-- DASHBOARD -->
       <section id="dashboardPage" class="page">
 
         <div class="stats">
@@ -262,14 +272,10 @@
 
         </div>
 
-
         <div class="panel welcome-panel">
-
           <div>
             <p class="eyebrow">GETTING STARTED</p>
-
             <h2>Manage your school in one place</h2>
-
             <p class="muted">
               Register students and teachers, record attendance,
               enter exam marks and track school fees.
@@ -277,37 +283,28 @@
           </div>
 
           <div class="grade-grid" id="gradeGrid"></div>
-
         </div>
 
-
         <div class="panel">
-
           <div class="panel-head">
             <h2>Recently Added Students</h2>
-
             <button class="text-btn" data-goto="students">
               View all
             </button>
           </div>
 
           <div id="recentStudents" class="table-wrap"></div>
-
         </div>
 
       </section>
 
-
-      <!-- ================= STUDENTS ================= -->
+      <!-- STUDENTS -->
       <section id="studentsPage" class="page" hidden>
 
         <div class="panel">
-
           <div class="panel-head">
-
             <div>
               <h2>Student Registration</h2>
-
               <p class="muted">
                 Register learners from KG 1 to Grade 12.
               </p>
@@ -316,25 +313,16 @@
             <button id="exportStudents" class="btn light">
               Export CSV
             </button>
-
           </div>
-
 
           <form id="studentForm" class="form-grid">
 
             <label>Full name
-              <input
-                name="name"
-                required
-                placeholder="Student full name">
+              <input name="name" required placeholder="Student full name">
             </label>
 
             <label>Grade
-              <select
-                name="grade"
-                required
-                id="studentGrade">
-              </select>
+              <select name="grade" required id="studentGrade"></select>
             </label>
 
             <label>Gender
@@ -345,33 +333,23 @@
             </label>
 
             <label>Parent phone
-              <input
-                name="phone"
-                placeholder="+251...">
+              <input name="phone" placeholder="+251...">
             </label>
 
             <label>Student ID (optional)
-              <input
-                name="studentId"
-                placeholder="Auto-generated if blank">
+              <input name="studentId" placeholder="Auto-generated if blank">
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Add Student
             </button>
 
           </form>
-
         </div>
 
-
         <div class="panel">
-
           <div class="panel-head">
             <h2>Student List</h2>
-
             <input
               id="studentSearch"
               class="search"
@@ -379,17 +357,14 @@
           </div>
 
           <div id="studentsTable" class="table-wrap"></div>
-
         </div>
 
       </section>
 
-
-      <!-- ================= TEACHERS ================= -->
+      <!-- TEACHERS -->
       <section id="teachersPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>Teacher Management</h2>
 
           <form id="teacherForm" class="form-grid">
@@ -399,10 +374,7 @@
             </label>
 
             <label>Subject
-              <input
-                name="subject"
-                required
-                placeholder="Mathematics">
+              <input name="subject" required placeholder="Mathematics">
             </label>
 
             <label>Phone
@@ -413,16 +385,12 @@
               <select name="grade" class="grade-select"></select>
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Add Teacher
             </button>
 
           </form>
-
         </div>
-
 
         <div class="panel">
           <h2>Teacher List</h2>
@@ -431,12 +399,10 @@
 
       </section>
 
-
-      <!-- ================= ATTENDANCE ================= -->
+      <!-- ATTENDANCE -->
       <section id="attendancePage" class="page" hidden>
 
         <div class="panel">
-
           <h2>Daily Attendance</h2>
 
           <p class="muted">
@@ -446,10 +412,7 @@
           <div class="toolbar">
 
             <label>Grade
-              <select
-                id="attendanceGrade"
-                class="grade-select">
-              </select>
+              <select id="attendanceGrade" class="grade-select"></select>
             </label>
 
             <label>Date
@@ -463,41 +426,28 @@
           <button id="saveAttendance" class="btn primary">
             Save Attendance
           </button>
-
         </div>
 
       </section>
 
-
-      <!-- ================= EXAMINATIONS ================= -->
+      <!-- EXAMINATIONS -->
       <section id="examsPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>Examination Marks</h2>
 
           <form id="examForm" class="form-grid">
 
             <label>Student
-              <select
-                name="studentId"
-                id="examStudent"
-                required>
-              </select>
+              <select name="studentId" id="examStudent" required></select>
             </label>
 
             <label>Subject
-              <input
-                name="subject"
-                required
-                placeholder="English">
+              <input name="subject" required placeholder="English">
             </label>
 
             <label>Exam name
-              <input
-                name="exam"
-                required
-                placeholder="Midterm">
+              <input name="exam" required placeholder="Midterm">
             </label>
 
             <label>Semester
@@ -508,24 +458,15 @@
             </label>
 
             <label>Score (0–100)
-              <input
-                name="score"
-                type="number"
-                min="0"
-                max="100"
-                required>
+              <input name="score" type="number" min="0" max="100" required>
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Save Mark
             </button>
 
           </form>
-
         </div>
-
 
         <div class="panel">
           <h2>Marks Register</h2>
@@ -534,12 +475,10 @@
 
       </section>
 
-
-      <!-- ================= HOMEWORK ================= -->
+      <!-- HOMEWORK -->
       <section id="homeworkPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>Homework & Exercises</h2>
 
           <p class="muted">
@@ -553,11 +492,7 @@
             </label>
 
             <label>Grade
-              <select
-                name="grade"
-                class="grade-select"
-                required>
-              </select>
+              <select name="grade" class="grade-select" required></select>
             </label>
 
             <label>Subject
@@ -573,53 +508,36 @@
             </label>
 
             <label>Due Date
-              <input
-                name="dueDate"
-                type="date"
-                required>
+              <input name="dueDate" type="date" required>
             </label>
 
             <label>Instructions
               <textarea name="instructions" required></textarea>
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Send Homework
             </button>
 
           </form>
-
         </div>
-
 
         <div class="panel">
           <h2>Homework & Exercise List</h2>
           <div id="homeworkList" class="table-wrap"></div>
         </div>
 
-
         <div class="panel">
-
           <h2>Student Answer Submission</h2>
 
           <form id="submissionForm" class="form-grid">
 
             <label>Student
-              <select
-                id="submissionStudent"
-                name="studentId"
-                required>
-              </select>
+              <select id="submissionStudent" name="studentId" required></select>
             </label>
 
             <label>Homework
-              <select
-                id="submissionHomework"
-                name="homeworkId"
-                required>
-              </select>
+              <select id="submissionHomework" name="homeworkId" required></select>
             </label>
 
             <label>Written Answer
@@ -633,16 +551,12 @@
                 accept="image/*,.pdf,application/pdf">
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Submit Answer
             </button>
 
           </form>
-
         </div>
-
 
         <div class="panel">
           <h2>Submitted Homework</h2>
@@ -651,55 +565,36 @@
 
       </section>
 
-
-      <!-- ================= SCHOOL FEES ================= -->
+      <!-- SCHOOL FEES -->
       <section id="feesPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>Fee Tracking</h2>
 
           <form id="feeForm" class="form-grid">
 
             <label>Student
-              <select
-                name="studentId"
-                id="feeStudent"
-                required>
-              </select>
+              <select name="studentId" id="feeStudent" required></select>
             </label>
 
             <label>Amount (ETB)
-              <input
-                name="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                required>
+              <input name="amount" type="number" min="0.01" step="0.01" required>
             </label>
 
             <label>Payment date
-              <input
-                name="date"
-                id="feeDate"
-                type="date"
-                required>
+              <input name="date" id="feeDate" type="date" required>
             </label>
 
             <label>Receipt / reference
               <input name="reference">
             </label>
 
-            <button
-              class="btn primary form-submit"
-              type="submit">
+            <button class="btn primary form-submit" type="submit">
               Record Payment
             </button>
 
           </form>
-
         </div>
-
 
         <div class="panel">
           <h2>Payment History</h2>
@@ -708,12 +603,10 @@
 
       </section>
 
-
-      <!-- ================= REPORTS ================= -->
+      <!-- REPORTS -->
       <section id="reportsPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>School Reports</h2>
 
           <p class="muted">
@@ -740,7 +633,6 @@
 
           </div>
 
-
           <div class="notice">
             <strong>Important:</strong>
             <span>
@@ -749,25 +641,19 @@
             </span>
           </div>
 
-
           <label class="restore-label">
             Restore backup JSON
-            <input
-              id="restoreFile"
-              type="file"
-              accept=".json,application/json">
+            <input id="restoreFile" type="file" accept=".json,application/json">
           </label>
 
         </div>
 
       </section>
 
-
-      <!-- ================= USER MANAGEMENT ================= -->
+      <!-- USER MANAGEMENT -->
       <section id="usersPage" class="page" hidden>
 
         <div class="panel">
-
           <h2>User Management</h2>
 
           <p class="muted">
@@ -775,35 +661,60 @@
             or reject each account. Only approved users can log in.
           </p>
 
-          <p
-            id="userMessage"
-            role="status"
-            aria-live="polite">
-          </p>
+          <p id="userMessage" role="status" aria-live="polite"></p>
 
           <div id="usersTable" class="table-wrap">
             Registered users will appear here.
           </div>
-
         </div>
 
       </section>
 
-
-      <!-- FOOTER -->
       <footer>
         © <span id="year"></span> Bilal School · Harar, Ethiopia
       </footer>
 
     </main>
-
   </div>
 </div>
 
-
-<!-- TOAST MESSAGE -->
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- ERROR DETECTION -->
+<script>
+(function () {
+  function showApplicationError(message) {
+    var box = document.getElementById("appErrorBox");
+    var details = document.getElementById("appErrorDetails");
+
+    if (!box || !details) {
+      alert("Application Error: " + message);
+      return;
+    }
+
+    details.textContent = String(message);
+    box.style.display = "block";
+  }
+
+  window.addEventListener("error", function (event) {
+    var message = event.message || "Unknown JavaScript error";
+    message += "\nFile: " + (event.filename || "Unknown");
+    message += "\nLine: " + (event.lineno || "Unknown");
+    message += "\nColumn: " + (event.colno || "Unknown");
+
+    showApplicationError(message);
+  });
+
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    var message = reason && reason.stack
+      ? reason.stack
+      : String(reason || "Unknown promise error");
+
+    showApplicationError(message);
+  });
+})();
+</script>
 
 <!-- SUPABASE LIBRARY -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
